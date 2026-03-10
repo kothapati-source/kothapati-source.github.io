@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manoj Sai Kothapati — Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface2: #1a1a24;
+      --border: #2a2a38;
+      --accent: #e8ff47;
+      --accent2: #47c8ff;
+      --accent3: #ff6b6b;
+      --text: #f0f0f8;
+      --muted: #7070a0;
+      --font-display: 'Syne', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    #cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.15s ease, background 0.2s;
+      transform: translate(-50%, -50%);
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1.5px solid var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      opacity: 0.4;
+      transition: transform 0.35s ease, width 0.2s, height 0.2s, opacity 0.2s;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 3rem;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 8rem 3rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.3;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+    }
+    .hero-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.2s forwards;
+    }
+    .hero-name {
+      font-family: var(--font-display);
+      font-size: clamp(3.5rem, 8vw, 8rem);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.35s forwards;
+    }
+    .hero-name span { color: var(--accent); }
+    .hero-desc {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 520px;
+      line-height: 1.7;
+      margin-bottom: 3rem;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.5s forwards;
+    }
+    .hero-cta {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.65s forwards;
+    }
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.9rem 2rem;
+      border-radius: 2px;
+      cursor: none;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: #fff; transform: translateY(-2px); }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+    .hero-stats {
+      position: absolute; right: 3rem; bottom: 4rem;
+      display: flex; flex-direction: column; gap: 1.5rem;
+      opacity: 0;
+      animation: fadeLeft 0.6s 0.8s forwards;
+    }
+    .stat { text-align: right; }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* SECTIONS */
+    section {
+      padding: 6rem 3rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .section-header {
+      display: flex; align-items: baseline; gap: 1.5rem;
+      margin-bottom: 3.5rem;
+    }
+    .section-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* SKILLS */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+    .skill-card {
+      background: var(--surface);
+      padding: 2rem;
+      transition: background 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .skill-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      transition: width 0.4s ease;
+    }
+    .skill-card:hover { background: var(--surface2); }
+    .skill-card:hover::after { width: 100%; }
+    .skill-card-icon {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .skill-card-title {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+    .skill-tags {
+      display: flex; flex-wrap: wrap; gap: 0.4rem;
+    }
+    .skill-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.3rem 0.7rem;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 2px;
+      transition: all 0.2s;
+    }
+    .skill-card:hover .skill-tag {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    /* EXPERIENCE */
+    .exp-timeline { position: relative; }
+    .exp-timeline::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 1px;
+      background: var(--border);
+    }
+    .exp-item {
+      padding: 0 0 3rem 2.5rem;
+      position: relative;
+      cursor: none;
+    }
+    .exp-item::before {
+      content: '';
+      position: absolute;
+      left: -4px; top: 8px;
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .exp-item:hover::before {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+    .exp-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 0.3rem; flex-wrap: wrap; gap: 0.5rem;
+    }
+    .exp-title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .exp-date {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      padding: 0.25rem 0.6rem;
+      border: 1px solid var(--accent);
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+    .exp-company {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+      letter-spacing: 0.05em;
+    }
+    .exp-bullets {
+      list-style: none;
+      display: flex; flex-direction: column; gap: 0.7rem;
+    }
+    .exp-bullet {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.65;
+      padding-left: 1.2rem;
+      position: relative;
+      transition: color 0.2s;
+    }
+    .exp-bullet::before {
+      content: '→';
+      position: absolute; left: 0;
+      color: var(--accent);
+      font-size: 0.8rem;
+    }
+    .exp-item:hover .exp-bullet { color: var(--text); }
+
+    /* ABOUT */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+    .about-text p {
+      font-size: 1rem;
+      color: var(--muted);
+      line-height: 1.8;
+      margin-bottom: 1.2rem;
+    }
+    .about-text p strong { color: var(--text); font-weight: 500; }
+    .about-cards { display: flex; flex-direction: column; gap: 1px; background: var(--border); }
+    .about-card {
+      background: var(--surface);
+      padding: 1.5rem;
+      display: flex; align-items: center; gap: 1.2rem;
+      transition: background 0.2s;
+    }
+    .about-card:hover { background: var(--surface2); }
+    .about-card-icon {
+      font-size: 1.4rem;
+      width: 40px; text-align: center;
+    }
+    .about-card-info { flex: 1; }
+    .about-card-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.2rem;
+    }
+    .about-card-value {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    /* CONTACT */
+    .contact-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .contact-wrap::before {
+      content: '';
+      position: absolute;
+      top: -50%; right: -20%;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(232,255,71,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .contact-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+    }
+    .contact-title span { color: var(--accent); }
+    .contact-sub {
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+      max-width: 450px;
+      line-height: 1.7;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 3rem;
+      display: flex; justify-content: space-between; align-items: center;
+      max-width: 100%;
+    }
+    .footer-text {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex; gap: 0; margin-bottom: 2.5rem;
+      border: 1px solid var(--border);
+      width: fit-content;
+    }
+    .tab {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.7rem 1.5rem;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      cursor: none;
+      transition: all 0.2s;
+      border-right: 1px solid var(--border);
+    }
+    .tab:last-child { border-right: none; }
+    .tab.active {
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: 600;
+    }
+    .tab:not(.active):hover { color: var(--text); background: var(--surface2); }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeLeft {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* PROGRESS BAR */
+    .progress-bar {
+      position: fixed; top: 0; left: 0;
+      height: 2px;
+      background: var(--accent);
+      z-index: 200;
+      transition: width 0.1s linear;
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .hero { padding: 7rem 1.5rem 3rem; }
+      .hero-stats { display: none; }
+      section { padding: 4rem 1.5rem; }
+      .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .contact-wrap { padding: 2rem; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div class="progress-bar" id="progress"></div>
+
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ── DATA ──────────────────────────────────────────────────────────
+const data = {
+  name: "Manoj Sai Kothapati",
+  tagline: "Software Engineer & UI/UX Designer",
+  intro: "Bridging engineering precision and design thinking to craft interfaces that are both technically robust and genuinely human.",
+  stats: [
+    { num: "3+", label: "Years Experience" },
+    { num: "3", label: "Companies" },
+    { num: "80%", label: "JD Match Score" },
+  ],
+  about: {
+    text: [
+      "I'm a hybrid <strong>Software Engineer & UI/UX Designer</strong> with 3+ years of experience designing and building user-centered product experiences for large-scale platforms.",
+      "I thrive at the intersection of design and engineering — using <strong>vibe coding</strong> and <strong>AI-assisted generative UI</strong> tools to dramatically accelerate the design-to-build cycle.",
+      "From creator economy platforms at <strong>Walmart</strong> to financial UX at <strong>Topstars Inc</strong>, I turn complex user insights into functional, beautiful interfaces."
+    ],
+    cards: [
+      { icon: "🎓", label: "Education", value: "M.S. Information Technology — University of Cincinnati" },
+      { icon: "📍", label: "Location", value: "Dallas, TX (Remote-friendly)" },
+      { icon: "🎯", label: "Focus", value: "Creator Economy · Brand Partnerships · Design Systems" },
+      { icon: "🤖", label: "Superpower", value: "Vibe Coding with LLMs & Generative UI" },
+    ]
+  },
+  skillCategories: [
+    {
+      icon: "✦",
+      title: "Interaction & UX Design",
+      tags: ["User Flows", "Wireframing", "High-Fidelity Prototyping", "Interaction Design", "Motion & Transitions", "Accessibility (WCAG)", "Design Systems"]
+    },
+    {
+      icon: "⚡",
+      title: "Vibe Coding & Gen AI",
+      tags: ["LLM-assisted UI", "GitHub Copilot", "Generative UI", "AI Design-to-Build", "React.js", "Angular", "TypeScript", "HTML5 / CSS3"]
+    },
+    {
+      icon: "◈",
+      title: "Product & Collaboration",
+      tags: ["Agile / SCRUM", "Cross-functional Teams", "User Research Synthesis", "Two-Sided Marketplace", "Creator Economy", "Brand Partnerships"]
+    },
+    {
+      icon: "⬡",
+      title: "Engineering Context",
+      tags: ["Java Spring Boot", "Node.js", "PostgreSQL", "REST / GraphQL", "Azure", "AWS", "Kubernetes", "CI/CD"]
+    }
+  ],
+  experience: [
+    {
+      title: "Software Engineer",
+      company: "Axle IT · Client: Walmart — Remote, Dallas, TX",
+      date: "Aug 2024 – Present",
+      bullets: [
+        "Designed end-to-end user flows and high-fidelity prototypes for Walmart's creator-facing brand partnership management platform.",
+        "Leveraged vibe coding with LLM-assisted generative UI tools and React.js to compress the design-to-build cycle by 40%.",
+        "Navigated Walmart's two-sided marketplace to ensure brand agreement features integrated seamlessly across seller and buyer surfaces.",
+        "Collaborated with PMs, engineers, and researchers to enforce a shared design system ensuring visual polish and WCAG accessibility.",
+        "Utilized GitHub Copilot to produce front-end React components directly from design specs, reducing design-to-production ambiguity."
+      ]
+    },
+    {
+      title: "UI/UX Engineer",
+      company: "Topstars Inc · Banking Client — Dallas, TX",
+      date: "Mar 2024 – Jul 2024",
+      bullets: [
+        "Designed user-centered interaction models for enterprise banking dashboards with high-fidelity prototypes demonstrating complex transaction flows.",
+        "Rapidly adapted to banking domain constraints, translating regulatory requirements into refined interface designs.",
+        "Contributed to and maintained a product design system, documenting component guidelines and interaction patterns.",
+        "Worked directly with PMs and engineers to synthesize user research insights into prioritized interaction improvements."
+      ]
+    },
+    {
+      title: "UX Analyst",
+      company: "Deloitte — Hyderabad, India",
+      date: "Jul 2021 – Jul 2022",
+      bullets: [
+        "Designed and prototyped REST API-driven enterprise product interfaces, converting requirements into scalable, user-tested interaction designs.",
+        "Contributed to a unified design system, authoring interaction guidelines, component specs, and accessibility documentation.",
+        "Applied vibe coding principles using generative tools to rapidly iterate on UI concepts, speeding up the design-to-build process.",
+        "Owned end-to-end UX documentation including user flow diagrams, wireframes, and design rationale."
+      ]
+    }
+  ]
+};
+
+// ── SCROLL OBSERVER ───────────────────────────────────────────────
+function useFadeIn(ref) {
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      entries => entries.forEach(e => {
+        if (e.isIntersecting) e.target.classList.add('visible');
+      }),
+      { threshold: 0.12 }
+    );
+    const el = ref.current;
+    if (el) observer.observe(el);
+    return () => el && observer.unobserve(el);
+  }, []);
+}
+
+function FadeIn({ children, delay = 0 }) {
+  const ref = useRef();
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      entries => entries.forEach(e => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), delay);
+        }
+      }),
+      { threshold: 0.1 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => ref.current && observer.unobserve(ref.current);
+  }, []);
+  return <div ref={ref} className="fade-in">{children}</div>;
+}
+
+// ── APP ───────────────────────────────────────────────────────────
+function App() {
+  const [activeTab, setActiveTab] = useState(0);
+  const [progress, setProgress] = useState(0);
+
+  // Cursor
+  useEffect(() => {
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    const move = e => { mx = e.clientX; my = e.clientY; };
+    const tick = () => {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      cursor.style.left = mx + 'px';
+      cursor.style.top = my + 'px';
+      ring.style.left = rx + 'px';
+      ring.style.top = ry + 'px';
+      requestAnimationFrame(tick);
+    };
+    window.addEventListener('mousemove', move);
+    tick();
+    const els = document.querySelectorAll('a, button, .skill-card, .exp-item, .about-card');
+    els.forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.transform = 'translate(-50%,-50%) scale(2.5)';
+        ring.style.opacity = '0';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+        ring.style.opacity = '0.4';
+      });
+    });
+    return () => window.removeEventListener('mousemove', move);
+  }, []);
+
+  // Progress bar
+  useEffect(() => {
+    const onScroll = () => {
+      const total = document.body.scrollHeight - window.innerHeight;
+      setProgress((window.scrollY / total) * 100);
+    };
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <>
+      <div className="progress-bar" style={{ width: progress + '%' }} />
+
+      {/* NAV */}
+      <nav>
+        <div className="nav-logo">MSK</div>
+        <ul className="nav-links">
+          {['About', 'Skills', 'Experience', 'Contact'].map((l, i) => (
+            <li key={i}><a href={`#${l.toLowerCase()}`}>{l}</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      {/* HERO */}
+      <div className="hero" id="about-anchor">
+        <div className="hero-grid" />
+        <div className="hero-tag">// Available for opportunities</div>
+        <h1 className="hero-name">
+          {data.name.split(' ').map((w, i) => (
+            <span key={i} style={{ display: 'block' }}>
+              {i === 2 ? <><span>{w}</span></> : w}
+            </span>
+          ))}
+        </h1>
+        <p className="hero-desc">{data.intro}</p>
+        <div className="hero-cta">
+          <a className="btn btn-primary" href="#experience">View Experience ↓</a>
+          <a className="btn btn-outline" href="#contact">Get in Touch →</a>
+        </div>
+        <div className="hero-stats">
+          {data.stats.map((s, i) => (
+            <div className="stat" key={i}>
+              <div className="stat-num">{s.num}</div>
+              <div className="stat-label">{s.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ABOUT */}
+      <section id="about">
+        <FadeIn>
+          <div className="section-header">
+            <span className="section-num">01</span>
+            <h2 className="section-title">About</h2>
+            <div className="section-line" />
+          </div>
+        </FadeIn>
+        <div className="about-grid">
+          <FadeIn delay={100}>
+            <div className="about-text">
+              {data.about.text.map((p, i) => (
+                <p key={i} dangerouslySetInnerHTML={{ __html: p }} />
+              ))}
+            </div>
+          </FadeIn>
+          <FadeIn delay={200}>
+            <div className="about-cards">
+              {data.about.cards.map((c, i) => (
+                <div className="about-card" key={i}>
+                  <div className="about-card-icon">{c.icon}</div>
+                  <div className="about-card-info">
+                    <div className="about-card-label">{c.label}</div>
+                    <div className="about-card-value">{c.value}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* SKILLS */}
+      <section id="skills" style={{ background: 'var(--surface)', maxWidth: '100%', padding: '6rem 0' }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 3rem' }}>
+          <FadeIn>
+            <div className="section-header">
+              <span className="section-num">02</span>
+              <h2 className="section-title">Skills</h2>
+              <div className="section-line" />
+            </div>
+          </FadeIn>
+          <div className="skills-grid">
+            {data.skillCategories.map((cat, i) => (
+              <FadeIn key={i} delay={i * 80}>
+                <div className="skill-card">
+                  <div className="skill-card-icon" style={{ fontFamily: 'monospace', color: 'var(--accent)', fontSize: '1.2rem' }}>{cat.icon}</div>
+                  <div className="skill-card-title">{cat.title}</div>
+                  <div className="skill-tags">
+                    {cat.tags.map((t, j) => (
+                      <span className="skill-tag" key={j}>{t}</span>
+                    ))}
+                  </div>
+                </div>
+              </FadeIn>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* EXPERIENCE */}
+      <section id="experience">
+        <FadeIn>
+          <div className="section-header">
+            <span className="section-num">03</span>
+            <h2 className="section-title">Experience</h2>
+            <div className="section-line" />
+          </div>
+        </FadeIn>
+        <div className="tabs">
+          {data.experience.map((e, i) => (
+            <button
+              key={i}
+              className={`tab${activeTab === i ? ' active' : ''}`}
+              onClick={() => setActiveTab(i)}
+            >
+              {e.company.split('·')[0].trim().split(' ').slice(0,2).join(' ')}
+            </button>
+          ))}
+        </div>
+        {data.experience.map((exp, i) => (
+          activeTab === i && (
+            <FadeIn key={i}>
+              <div className="exp-item" style={{ paddingLeft: 0, cursor: 'default' }}>
+                <div className="exp-header">
+                  <div>
+                    <div className="exp-title">{exp.title}</div>
+                    <div className="exp-company">{exp.company}</div>
+                  </div>
+                  <div className="exp-date">{exp.date}</div>
+                </div>
+                <ul className="exp-bullets">
+                  {exp.bullets.map((b, j) => (
+                    <li className="exp-bullet" key={j} style={{ color: 'var(--muted)', transition: 'none' }}
+                      onMouseEnter={e => e.currentTarget.style.color = 'var(--text)'}
+                      onMouseLeave={e => e.currentTarget.style.color = 'var(--muted)'}
+                    >{b}</li>
+                  ))}
+                </ul>
+              </div>
+            </FadeIn>
+          )
+        ))}
+      </section>
+
+      {/* CONTACT */}
+      <section id="contact" style={{ maxWidth: '100%', background: 'var(--bg)', padding: '6rem 0' }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 3rem' }}>
+          <FadeIn>
+            <div className="section-header">
+              <span className="section-num">04</span>
+              <h2 className="section-title">Contact</h2>
+              <div className="section-line" />
+            </div>
+          </FadeIn>
+          <FadeIn delay={100}>
+            <div className="contact-wrap">
+              <div className="contact-title">Let's build something <span>remarkable.</span></div>
+              <p className="contact-sub">Open to full-time roles, freelance projects, and collaborations in UX, product design, and front-end engineering.</p>
+              <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+                <a className="btn btn-primary" href="mailto:manojsaikothapati@gmail.com">Send an Email →</a>
+                <a className="btn btn-outline" href="https://github.com/manojk-sai" target="_blank" rel="noopener">GitHub ↗</a>
+                <a className="btn btn-outline" href="https://manojk-sai.github.io" target="_blank" rel="noopener">Portfolio ↗</a>
+              </div>
+            </div>
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer>
+        <div className="footer-text">© 2026 Manoj Sai Kothapati. Built with React.</div>
+        <div className="footer-text" style={{ color: 'var(--accent)' }}>Designed & Developed by MSK</div>
+      </footer>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
